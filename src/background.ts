@@ -21,6 +21,24 @@ async function messageHandler(
     case 'fetch':
       fetchData(sender.url).then(callback)
       break
+    case 'fetchDir':
+      fetchDirectory(data?.url).then(callback)
+      break
+  }
+}
+
+async function fetchDirectory(url?: string) {
+  if (!url || !url.startsWith('file://')) {
+    return { ok: false, error: 'Invalid directory URL.' }
+  }
+
+  try {
+    const res = await fetch(url)
+    const html = await res.text()
+    return { ok: true, html }
+  } catch (err: any) {
+    console.error(err)
+    return { ok: false, error: err?.message || 'Failed to read directory.' }
   }
 }
 

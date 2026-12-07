@@ -1,6 +1,7 @@
 import imageViewerPlugin from './img-viewer'
 import blockCopyPlugin from './block-copy'
 import graphvizRendererPlugin from './graphviz-renderer'
+import stickyTablePlugin from './sticky-table'
 import tableColumnsPlugin from './table-columns'
 import { usePlugin } from '@/core/plugin'
 export { initPlugins } from '@/core/plugin'
@@ -10,4 +11,5 @@ usePlugin([
   imageViewerPlugin,
   graphvizRendererPlugin,
   tableColumnsPlugin,
+  stickyTablePlugin,
 ])

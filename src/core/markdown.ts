@@ -86,6 +86,16 @@ function initRender({ config = {}, plugins = [...MD_PLUGINS] }: MdOptions) {
 
   // parse email
   md.linkify.set({ fuzzyEmail: true })
+
+  // Allow file:// links in local markdown documents.
+  const defaultValidateLink = md.validateLink.bind(md)
+  md.validateLink = (url: string) => {
+    if (/^file:/i.test(url.trim())) {
+      return true
+    }
+    return defaultValidateLink(url)
+  }
+
   // builtin plugins
   md.use(mMultimdTable)
 

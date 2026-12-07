@@ -42,6 +42,7 @@ export default {
       container.toggle(showContainerRaw)
     }
     showContainerRaw = !showContainerRaw
+    HTML.classList.toggle('md-reader--raw', !showContainerRaw)
     if (showContainerRaw) {
       delete HTML.dataset[rootThemeDisabledPrefix]
     } else {

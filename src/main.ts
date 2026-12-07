@@ -2,6 +2,7 @@ import throttle from 'lodash.throttle'
 import Event from '@/core/event'
 import storage from '@/core/storage'
 import Ele, { svg } from '@/core/ele'
+import { FolderTreeUI } from '@/core/folder-tree-ui'
 import { initPlugins } from '@/plugins'
 import lifecycle from '@/core/lifecycle'
 import className from '@/config/class-name'
@@ -60,6 +61,7 @@ function main(data: Data) {
   })
 
   if (!configData.enable || !CONTENT_TYPES.includes(document.contentType)) {
+    document.documentElement.classList.add('md-reader--raw')
     return
   }
 
@@ -122,7 +124,63 @@ function main(data: Data) {
   )
 
   /* render side */
-  const mdSide = new Ele<HTMLElement>('ul', { className: className.MD_SIDE })
+  const mdSide = new Ele<HTMLElement>('aside', { className: className.MD_SIDE })
+  const mdOutline = new Ele<HTMLElement>('ul', {
+    className: className.MD_SIDE_OUTLINE,
+  })
+  const isLocalFile = window.location.protocol === 'file:'
+
+  if (isLocalFile) {
+    const SIDE_TAB_KEY = 'md-reader-side-tab'
+    const savedTab = sessionStorage.getItem(SIDE_TAB_KEY)
+    let activeTab: 'files' | 'outline' =
+      savedTab === 'outline' ? 'outline' : 'files'
+
+    const mdTree = new Ele<HTMLElement>('div', {
+      className: className.MD_SIDE_TREE,
+    })
+    new FolderTreeUI(mdTree.ele, window.location.href)
+
+    const filesTabBtn = new Ele<HTMLButtonElement>('button', {
+      type: 'button',
+      className: className.MD_SIDE_TAB,
+      title: 'Files',
+    })
+    filesTabBtn.textContent = 'Files'
+
+    const outlineTabBtn = new Ele<HTMLButtonElement>('button', {
+      type: 'button',
+      className: className.MD_SIDE_TAB,
+      title: 'Outline',
+    })
+    outlineTabBtn.textContent = 'Outline'
+
+    const applySideTab = (tab: 'files' | 'outline') => {
+      activeTab = tab
+      sessionStorage.setItem(SIDE_TAB_KEY, tab)
+      filesTabBtn.classList.toggle(className.MD_SIDE_TAB_ACTIVE, tab === 'files')
+      outlineTabBtn.classList.toggle(
+        className.MD_SIDE_TAB_ACTIVE,
+        tab === 'outline',
+      )
+      mdTree.toggle(tab === 'files')
+      mdOutline.toggle(tab === 'outline')
+    }
+
+    filesTabBtn.on('click', () => applySideTab('files'))
+    outlineTabBtn.on('click', () => applySideTab('outline'))
+
+    const sideTabs = new Ele<HTMLElement>(
+      'div',
+      { className: className.MD_SIDE_TABS },
+      [filesTabBtn, outlineTabBtn],
+    )
+    mdSide.append([sideTabs, mdTree, mdOutline])
+    applySideTab(activeTab)
+  } else {
+    mdSide.append(mdOutline)
+  }
+
   let idCache: { [content: string]: number } = Object.create(null)
   let headElements: HTMLElement[] = []
   let sideLiElements: HTMLElement[] = []
@@ -266,8 +324,8 @@ function main(data: Data) {
     headElements = getHeads(mdContent)
     df = new Ele<DocumentFragment>('#document-fragment')
     sideLiElements = headElements.reduce(handleHeadItem, [])
-    mdSide.innerHTML = null
-    mdSide.append(df)
+    mdOutline.innerHTML = null
+    mdOutline.append(df)
     setTimeout(onScroll, 0)
   }
 
